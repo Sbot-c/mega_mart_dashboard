@@ -128,7 +128,19 @@ else:
         fig_revenue = px.bar(df_melted, x='store_location', y='Amount', color='Revenue Type', barmode='group',
                              color_discrete_sequence=['#2B6CB0', '#319795'], text_auto='.2s',
                              labels={'store_location': 'Store Location', 'Amount': 'Total Value ($)'})
-        fig_revenue.update_layout(legend_title_text="Financial Pillar", margin=dict(l=20, r=20, t=20, b=20))
+        
+        # FIXED CODE BLOCK: Prevent collapsing layout or invisible bars caused by massive negative outlier ranges
+        fig_revenue.update_layout(
+            legend_title_text="Financial Pillar", 
+            margin=dict(l=60, r=30, t=30, b=50), # Expanded left side margins to make space for Y-Axis labels
+            height=500,                         # Explicit pixel height constraints to prevent 0px flattening 
+            yaxis=dict(
+                showgrid=True,                  # Render layout guidelines for context
+                zeroline=True,                  # Force a prominent solid boundary at $0
+                zerolinecolor='black',
+                zerolinewidth=2
+            )
+        )
         st.plotly_chart(fig_revenue, use_container_width=True)
 
         # Performance breakdowns side by side
@@ -139,6 +151,9 @@ else:
             cat_perf = df.groupby('product_category')[['net_revenue']].sum().sort_values(by='net_revenue', ascending=True).reset_index()
             fig_cat = px.bar(cat_perf, x='net_revenue', y='product_category', orientation='h',
                              color_discrete_sequence=['#4C51BF'], labels={'net_revenue': 'Net Value ($)', 'product_category': 'Category'})
+            
+            # Additional visual layout safety patch for category losses
+            fig_cat.update_layout(margin=dict(l=60, r=20, t=20, b=40), height=400)
             st.plotly_chart(fig_cat, use_container_width=True)
             
         with col_right:
